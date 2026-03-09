@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: laura-ugc-leads
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: MODE
+        value: TESTING
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: HUNTER_IO_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: LAURA_EMAIL
+        value: laaucp.ugc@gmail.com
+      - key: LAURA_NAME
+        value: Laura Castillo
+      - key: LAURA_PORTFOLIO
+        value: https://ugcspain-laaucp.my.canva.site/
