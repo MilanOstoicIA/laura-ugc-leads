@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/
+*.tmp
+.claude/
+leads.json
+emails.json
+results.json

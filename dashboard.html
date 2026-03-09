@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laura UGC - Lead Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0f0f13;
+            --surface: #1a1a24;
+            --surface2: #22222f;
+            --border: #2d2d3d;
+            --text: #e4e4ed;
+            --text2: #9494a8;
+            --accent: #8b5cf6;
+            --accent2: #a78bfa;
+            --green: #22c55e;
+            --green-bg: #22c55e18;
+            --yellow: #eab308;
+            --yellow-bg: #eab30818;
+            --red: #ef4444;
+            --red-bg: #ef444418;
+            --blue: #3b82f6;
+            --blue-bg: #3b82f618;
+            --orange: #f97316;
+            --orange-bg: #f9731618;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header h1 span { color: var(--accent); }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* BUTTONS */
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface2);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn:hover { border-color: var(--accent); background: var(--surface); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent2); }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-green { border-color: var(--green); color: var(--green); }
+        .btn-green:hover { background: var(--green-bg); }
+        .btn-orange { border-color: var(--orange); color: var(--orange); }
+        .btn-orange:hover { background: var(--orange-bg); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* LAYOUT */
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            gap: 24px;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .stat-card .value { font-size: 28px; font-weight: 700; }
+        .stat-card .sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+        /* SEARCH PANEL */
+        .search-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .search-panel h2 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label {
+            font-size: 11px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input, .form-group select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            min-width: 160px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* PROGRESS BAR */
+        .progress-bar-wrap {
+            display: none;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .progress-bar-wrap.active { display: block; }
+        .progress-bar-wrap h3 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--green));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        .progress-text { font-size: 12px; color: var(--text2); }
+
+        /* FILTERS */
+        .filters-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-chip {
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text2);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .filter-chip:hover { border-color: var(--text2); color: var(--text); }
+        .filter-chip.active { border-color: var(--accent); color: var(--accent); background: #8b5cf612; }
+
+        /* TABLE */
+        .leads-table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-header h3 { font-size: 14px; font-weight: 600; }
+        .table-header-actions { display: flex; gap: 6px; }
+        .leads-table { width: 100%; border-collapse: collapse; }
+        .leads-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 11px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+        .leads-table th:hover { color: var(--text); }
+        .leads-table td {
+            padding: 12px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        .leads-table tr:last-child td { border-bottom: none; }
+        .leads-table tr:hover td { background: var(--surface2); }
+        .leads-table tr { cursor: pointer; }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-new { background: var(--blue-bg); color: var(--blue); }
+        .badge-scored { background: var(--accent); color: white; opacity: 0.85; }
+        .badge-contacted { background: var(--yellow-bg); color: var(--yellow); }
+        .badge-replied { background: var(--orange); color: white; opacity: 0.85; }
+        .badge-interested { background: var(--green-bg); color: var(--green); }
+        .badge-client { background: var(--green); color: white; }
+        .badge-rejected { background: var(--red-bg); color: var(--red); }
+
+        .badge-source {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-adzuna { background: #16a34a20; color: #16a34a; }
+        .badge-apollo { background: #3b82f620; color: #3b82f6; }
+        .badge-meta_ads { background: #8b5cf620; color: #8b5cf6; }
+        .badge-instagram { background: #ec489920; color: #ec4899; }
+        .badge-shopify { background: #eab30820; color: #eab308; }
+
+        /* SCORE BAR */
+        .score-bar {
+            width: 60px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .score-text { font-size: 16px; font-weight: 700; }
+
+        /* MODAL / DETAIL PANEL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            overflow-y: auto;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 700px;
+            padding: 0;
+            animation: slideIn 0.2s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 { font-size: 18px; }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text2);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .modal-close:hover { color: var(--text); }
+        .modal-body { padding: 24px; }
+        .modal-section { margin-bottom: 20px; }
+        .modal-section h3 {
+            font-size: 12px;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .detail-item {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+        .detail-item .label {
+            font-size: 10px;
+            color: var(--text2);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .detail-item .value { font-size: 13px; font-weight: 500; }
+        .email-preview {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .email-subject {
+            font-weight: 600;
+            color: var(--accent2);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .score-item {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score-item .name { font-size: 12px; color: var(--text2); }
+        .score-item .val { font-size: 18px; font-weight: 700; }
+        .status-select {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        /* EMAIL ACTION BUTTONS */
+        .email-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-gmail {
+            background: #ea4335;
+            border-color: #ea4335;
+            color: white;
+        }
+        .btn-gmail:hover { background: #d33426; }
+        .btn-outlook {
+            background: #0078d4;
+            border-color: #0078d4;
+            color: white;
+        }
+        .btn-outlook:hover { background: #006bbe; }
+
+        /* LOADING */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+            color: var(--text2);
+        }
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 13px;
+            z-index: 300;
+            animation: toastIn 0.3s ease;
+            max-width: 400px;
+        }
+        .toast.success { border-color: var(--green); }
+        .toast.error { border-color: var(--red); }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text2);
+        }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 14px; margin-bottom: 16px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .layout { padding: 12px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .search-form { flex-direction: column; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .leads-table { font-size: 12px; }
+            .header { padding: 12px 16px; }
+            .header-actions { gap: 4px; }
+            .btn { padding: 6px 12px; font-size: 12px; }
+            .leads-table td, .leads-table th { padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>
+            <span>Laura UGC</span> Lead Dashboard
+        </h1>
+        <div class="header-actions">
+            <button class="btn" onclick="loadStats(); loadLeads();">Actualizar</button>
+            <button class="btn btn-orange" onclick="processAllLeads()" id="processAllBtn">Procesar Todos</button>
+            <button class="btn btn-primary" onclick="openSearchPanel()">Buscar Leads</button>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- STATS -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="label">Total Leads</div><div class="value" id="statTotal">-</div></div>
+            <div class="stat-card"><div class="label">Con Email</div><div class="value" id="statEmail">-</div></div>
+            <div class="stat-card"><div class="label">Puntuados</div><div class="value" id="statScored">-</div></div>
+            <div class="stat-card"><div class="label">Score Medio</div><div class="value" id="statAvg">-</div></div>
+            <div class="stat-card"><div class="label">Contactados</div><div class="value" id="statContacted">-</div></div>
+            <div class="stat-card"><div class="label">Interesados</div><div class="value" id="statInterested">-</div></div>
+        </div>
+
+        <!-- PROGRESS BAR (batch processing) -->
+        <div class="progress-bar-wrap" id="progressWrap">
+            <h3 id="progressTitle">Procesando leads...</h3>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-text" id="progressText">0 / 0 procesados</div>
+        </div>
+
+        <!-- SEARCH PANEL -->
+        <div class="search-panel" id="searchPanel" style="display:none;">
+            <h2>Buscar Nuevos Leads</h2>
+            <div class="search-form">
+                <div class="form-group">
+                    <label>Keyword</label>
+                    <input type="text" id="searchKeyword" placeholder="ej: beauty, fitness, moda..." value="">
+                </div>
+                <div class="form-group">
+                    <label>Pais</label>
+                    <select id="searchCountry">
+                        <option value="ES">Espana</option>
+                        <option value="US">USA</option>
+                        <option value="GB">UK</option>
+                        <option value="MX">Mexico</option>
+                        <option value="CO">Colombia</option>
+                        <option value="AR">Argentina</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fuentes</label>
+                    <select id="searchSource">
+                        <option value="all">Todas</option>
+                        <option value="adzuna">Adzuna (Ofertas empleo)</option>
+                        <option value="apollo">Apollo (B2B)</option>
+                        <option value="meta_ads">Meta Ads</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="shopify">Shopify Stores</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Limite</label>
+                    <input type="number" id="searchLimit" value="20" min="5" max="50" style="width:80px;">
+                </div>
+                <button class="btn btn-primary" onclick="runSearch()" id="searchBtn">Buscar</button>
+                <button class="btn" onclick="document.getElementById('searchPanel').style.display='none'">Cerrar</button>
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters-bar">
+            <span style="font-size:12px;color:var(--text2);margin-right:4px;">Filtros:</span>
+            <div class="filter-chip active" onclick="filterBy('status', null, this)">Todos</div>
+            <div class="filter-chip" onclick="filterBy('status', 'new', this)">Nuevos</div>
+            <div class="filter-chip" onclick="filterBy('status', 'scored', this)">Puntuados</div>
+            <div class="filter-chip" onclick="filterBy('status', 'contacted', this)">Contactados</div>
+            <div class="filter-chip" onclick="filterBy('status', 'interested', this)">Interesados</div>
+            <div class="filter-chip" onclick="filterBy('status', 'client', this)">Clientes</div>
+            <div style="flex:1"></div>
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:6px;">
+                <label style="margin:0;">Min Score:</label>
+                <input type="number" id="minScoreFilter" value="0" min="0" max="100" style="width:60px;padding:4px 8px;" onchange="loadLeads()">
+            </div>
+        </div>
+
+        <!-- LEADS TABLE -->
+        <div class="leads-table-wrap">
+            <div class="table-header">
+                <h3 id="tableTitle">Leads</h3>
+                <div class="table-header-actions">
+                    <button class="btn btn-sm" onclick="exportCSV()" title="Exportar CSV">Exportar CSV</button>
+                </div>
+            </div>
+            <table class="leads-table">
+                <thead>
+                    <tr>
+                        <th onclick="sortBy('score')">Score</th>
+                        <th onclick="sortBy('name')">Empresa</th>
+                        <th>Fuente</th>
+                        <th>Categoria</th>
+                        <th>Ubicacion</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="leadsBody">
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <div class="icon">🔍</div>
+                <p>No hay leads todavia. Haz una busqueda para empezar.</p>
+                <button class="btn btn-primary" onclick="openSearchPanel()">Buscar Leads</button>
+            </div>
+            <div id="loadingState" class="loading" style="display:none;">
+                <div class="spinner"></div> Cargando leads...
+            </div>
+        </div>
+    </div>
+
+    <!-- LEAD DETAIL MODAL -->
+    <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Empresa</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // Dynamic API URL - works locally and in cloud
+        const API = window.location.origin;
+        let currentSort = 'score';
+        let currentStatusFilter = null;
+        let allLeads = [];
+
+        // === INIT ===
+        async function init() {
+            await loadStats();
+            await loadLeads();
+        }
+
+        // === STATS ===
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API}/api/leads/catalog/stats`);
+                const data = await res.json();
+                if (!data.success) return;
+
+                document.getElementById('statTotal').textContent = data.total || 0;
+                document.getElementById('statEmail').textContent = data.with_email || 0;
+                document.getElementById('statScored').textContent = data.with_score || 0;
+                document.getElementById('statAvg').textContent = data.avg_score || '-';
+                document.getElementById('statContacted').textContent = data.by_status?.contacted || 0;
+                document.getElementById('statInterested').textContent =
+                    (data.by_status?.interested || 0) + (data.by_status?.client || 0);
+            } catch (e) {
+                console.error('Error loading stats:', e);
+            }
+        }
+
+        // === LEADS ===
+        async function loadLeads() {
+            const tbody = document.getElementById('leadsBody');
+            const empty = document.getElementById('emptyState');
+            const loading = document.getElementById('loadingState');
+
+            loading.style.display = 'flex';
+            tbody.innerHTML = '';
+            empty.style.display = 'none';
+
+            try {
+                const params = new URLSearchParams({
+                    sort: currentSort,
+                    limit: '200'
+                });
+                if (currentStatusFilter) params.set('status', currentStatusFilter);
+                const minScore = document.getElementById('minScoreFilter').value;
+                if (minScore > 0) params.set('min_score', minScore);
+
+                const res = await fetch(`${API}/api/leads/catalog?${params}`);
+                const data = await res.json();
+
+                loading.style.display = 'none';
+
+                if (!data.leads || data.leads.length === 0) {
+                    empty.style.display = 'block';
+                    document.getElementById('tableTitle').textContent = 'Leads';
+                    return;
+                }
+
+                allLeads = data.leads;
+                document.getElementById('tableTitle').textContent = `Leads (${data.leads.length})`;
+                renderLeads(data.leads);
+            } catch (e) {
+                loading.style.display = 'none';
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--red);padding:20px;">
+                    Error conectando con la API. Asegurate de que el servidor esta corriendo.
+                </td></tr>`;
+            }
+        }
+
+        function renderLeads(leads) {
+            const tbody = document.getElementById('leadsBody');
+            tbody.innerHTML = leads.map(lead => {
+                const score = lead.score?.total;
+                const scoreColor = score >= 75 ? 'var(--green)' : score >= 50 ? 'var(--yellow)' : score ? 'var(--red)' : 'var(--text2)';
+                const hasEmail = lead.email ? '&#9989;' : '&#10060;';
+                const ready = lead.email_content ? true : false;
+
+                return `
+                <tr onclick="openDetail('${lead.id}')">
+                    <td>
+                        <div class="score-text" style="color:${scoreColor}">${score || '-'}</div>
+                        ${score ? `<div class="score-bar"><div class="score-bar-fill" style="width:${score}%;background:${scoreColor}"></div></div>` : ''}
+                    </td>
+                    <td>
+                        <div style="font-weight:600;">${esc(lead.company_name)}</div>
+                        <div style="font-size:11px;color:var(--text2);">${esc(lead.domain || '')}</div>
+                    </td>
+                    <td><span class="badge-source badge-${lead.source}">${lead.source}</span></td>
+                    <td style="font-size:12px;">${formatCategory(lead.category)}</td>
+                    <td style="font-size:12px;color:var(--text2);">${esc(lead.location || '-')}</td>
+                    <td style="font-size:12px;">${hasEmail}</td>
+                    <td><span class="badge badge-${lead.status}">${lead.status}</span></td>
+                    <td>
+                        ${ready && lead.email
+                            ? `<a href="${buildGmailLink(lead)}" target="_blank" class="btn btn-sm btn-gmail" onclick="event.stopPropagation();markContacted('${lead.id}')" title="Enviar por Gmail">Enviar</a>`
+                            : `<button class="btn btn-sm" onclick="event.stopPropagation();processLead('${lead.id}', this)" title="Procesar lead">
+                                ${lead.email_content ? '&#9989; Listo' : '&#9889; Procesar'}
+                            </button>`
+                        }
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // === GMAIL LINK BUILDER ===
+        function buildGmailLink(lead) {
+            if (!lead.email || !lead.email_content) return '#';
+            const to = encodeURIComponent(lead.email);
+            const subject = encodeURIComponent(lead.email_content.subject);
+            const body = encodeURIComponent(lead.email_content.body);
+            return `https://mail.google.com/mail/?view=cm&to=${to}&su=${subject}&body=${body}`;
+        }
+
+        function buildMailtoLink(lead) {
+            if (!lead.email || !lead.email_content) return '#';
+            const to = encodeURIComponent(lead.email);
+            const subject = encodeURIComponent(lead.email_content.subject);
+            const body = encodeURIComponent(lead.email_content.body);
+            return `mailto:${lead.email}?subject=${subject}&body=${body}`;
+        }
+
+        // === MARK AS CONTACTED ===
+        async function markContacted(id) {
+            try {
+                await fetch(`${API}/api/leads/catalog/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'contacted' })
+                });
+            } catch(e) { /* silently update */ }
+        }
+
+        // === SEARCH ===
+        function openSearchPanel() {
+            document.getElementById('searchPanel').style.display = 'block';
+            document.getElementById('searchKeyword').focus();
+        }
+
+        async function runSearch() {
+            const btn = document.getElementById('searchBtn');
+            const keyword = document.getElementById('searchKeyword').value;
+            const country = document.getElementById('searchCountry').value;
+            const source = document.getElementById('searchSource').value;
+            const limit = parseInt(document.getElementById('searchLimit').value);
+
+            btn.textContent = 'Buscando...';
+            btn.disabled = true;
+
+            try {
+                let url, body;
+
+                if (source === 'all') {
+                    url = `${API}/api/leads/search`;
+                    body = { keyword, country, limit, auto_score: true };
+                } else {
+                    url = `${API}/api/leads/search/${source}`;
+                    body = source === 'adzuna'
+                        ? { keywords: keyword ? [keyword, `${keyword} UGC`, `${keyword} content`] : undefined, country: country.toLowerCase(), limit }
+                        : { keyword, country, limit };
+                }
+
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    const added = data.added || data.found || 0;
+                    toast(`${added} nuevos leads encontrados`, 'success');
+                    await loadStats();
+                    await loadLeads();
+                } else {
+                    toast(`Error: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                toast(`Error de conexion: ${e.message}`, 'error');
+            }
+
+            btn.textContent = 'Buscar';
+            btn.disabled = false;
+        }
+
+        // === PROCESS LEAD ===
+        async function processLead(id, btnEl) {
+            if (btnEl) {
+                btnEl.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px;margin:0"></div>';
+                btnEl.disabled = true;
+            }
+
+            try {
+                const res = await fetch(`${API}/api/leads/process/${id}`, { method: 'POST' });
+                const data = await res.json();
+
+                if (data.success) {
+                    toast(`${data.lead.company_name} procesado (score: ${data.lead.score?.total || 'N/A'})`, 'success');
+                    await loadStats();
+                    await loadLeads();
+                    if (document.getElementById('modal').classList.contains('open')) {
+                        openDetail(id);
+                    }
+                } else {
+                    toast(`Error: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                toast(`Error: ${e.message}`, 'error');
+            }
+
+            if (btnEl) {
+                btnEl.innerHTML = '&#9889; Procesar';
+                btnEl.disabled = false;
+            }
+        }
+
+        // === PROCESS ALL LEADS (BATCH) ===
+        async function processAllLeads() {
+            const btn = document.getElementById('processAllBtn');
+            const progressWrap = document.getElementById('progressWrap');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            const progressTitle = document.getElementById('progressTitle');
+
+            btn.disabled = true;
+            btn.textContent = 'Procesando...';
+            progressWrap.classList.add('active');
+            progressTitle.textContent = 'Procesando leads en lote...';
+            progressFill.style.width = '10%';
+            progressText.textContent = 'Iniciando procesamiento...';
+
+            try {
+                const res = await fetch(`${API}/api/leads/process-batch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ limit: 20 })
+                });
+                const data = await res.json();
+
+                progressFill.style.width = '100%';
+
+                if (data.success) {
+                    progressTitle.textContent = 'Procesamiento completado';
+                    progressText.textContent = `${data.processed} procesados, ${data.errors} errores`;
+                    toast(data.message, 'success');
+                    await loadStats();
+                    await loadLeads();
+                } else {
+                    progressTitle.textContent = 'Error en procesamiento';
+                    progressText.textContent = data.error;
+                    toast(`Error: ${data.error}`, 'error');
+                }
+            } catch (e) {
+                progressTitle.textContent = 'Error de conexion';
+                progressText.textContent = e.message;
+                toast(`Error: ${e.message}`, 'error');
+            }
+
+            btn.textContent = 'Procesar Todos';
+            btn.disabled = false;
+            setTimeout(() => progressWrap.classList.remove('active'), 5000);
+        }
+
+        // === EXPORT CSV ===
+        function exportCSV() {
+            if (allLeads.length === 0) {
+                toast('No hay leads para exportar', 'error');
+                return;
+            }
+            const headers = ['Empresa', 'Website', 'Email', 'Score', 'Status', 'Categoria', 'Fuente', 'Ubicacion', 'Contacto'];
+            const rows = allLeads.map(l => [
+                l.company_name || '',
+                l.website || '',
+                l.email || '',
+                l.score?.total || '',
+                l.status || '',
+                l.category || '',
+                l.source || '',
+                l.location || '',
+                l.contact_name || ''
+            ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `leads-${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast('CSV exportado', 'success');
+        }
+
+        // === DETAIL MODAL ===
+        async function openDetail(id) {
+            const modal = document.getElementById('modal');
+            const body = document.getElementById('modalBody');
+            const title = document.getElementById('modalTitle');
+
+            modal.classList.add('open');
+            body.innerHTML = '<div class="loading"><div class="spinner"></div> Cargando...</div>';
+
+            try {
+                const res = await fetch(`${API}/api/leads/catalog/${id}`);
+                const data = await res.json();
+                const lead = data.lead;
+
+                title.textContent = lead.company_name;
+
+                const score = lead.score;
+                const bd = score?.breakdown || {};
+
+                body.innerHTML = `
+                    <div class="modal-section">
+                        <h3>Informacion</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <div class="label">Website</div>
+                                <div class="value">${lead.website ? `<a href="${esc(lead.website)}" target="_blank" style="color:var(--accent)">${esc(lead.domain)}</a>` : 'No disponible'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Email</div>
+                                <div class="value">${lead.email ? `<a href="mailto:${esc(lead.email)}" style="color:var(--accent)">${esc(lead.email)}</a>` : 'No encontrado'}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Contacto</div>
+                                <div class="value">${esc(lead.contact_name || '-')} ${lead.contact_title ? `(${esc(lead.contact_title)})` : ''}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Ubicacion</div>
+                                <div class="value">${esc(lead.location || '-')}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Fuente</div>
+                                <div class="value"><span class="badge-source badge-${lead.source}">${lead.source}</span></div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="label">Categoria</div>
+                                <div class="value">${formatCategory(lead.category)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${lead.source_data?.job_title ? `
+                    <div class="modal-section">
+                        <h3>Oferta de empleo encontrada</h3>
+                        <div class="detail-item" style="margin-bottom:8px;">
+                            <div class="label">Puesto</div>
+                            <div class="value">${esc(lead.source_data.job_title)}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Descripcion</div>
+                            <div class="value" style="font-size:12px;line-height:1.5;">${esc(lead.source_data.job_description || '')}</div>
+                        </div>
+                        ${lead.source_data.job_url ? `<a href="${esc(lead.source_data.job_url)}" target="_blank" class="btn btn-sm" style="margin-top:8px;">Ver oferta</a>` : ''}
+                    </div>` : ''}
+
+                    ${score ? `
+                    <div class="modal-section">
+                        <h3>Score: ${score.total}/100</h3>
+                        <div class="score-breakdown">
+                            <div class="score-item"><span class="name">Necesidad UGC</span><span class="val" style="color:${scoreColor(bd.ugc_need)}">${bd.ugc_need || '-'}</span></div>
+                            <div class="score-item"><span class="name">Presupuesto</span><span class="val" style="color:${scoreColor(bd.budget_likelihood)}">${bd.budget_likelihood || '-'}</span></div>
+                            <div class="score-item"><span class="name">Accesibilidad</span><span class="val" style="color:${scoreColor(bd.accessibility)}">${bd.accessibility || '-'}</span></div>
+                            <div class="score-item"><span class="name">Timing</span><span class="val" style="color:${scoreColor(bd.timing)}">${bd.timing || '-'}</span></div>
+                        </div>
+                        <div style="margin-top:8px;font-size:12px;color:var(--text2);font-style:italic;">${esc(score.reasoning || '')}</div>
+                    </div>` : ''}
+
+                    ${lead.research ? `
+                    <div class="modal-section">
+                        <h3>Investigacion GPT</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item"><div class="label">Sector</div><div class="value">${esc(lead.research.sector || '-')}</div></div>
+                            <div class="detail-item"><div class="label">Producto</div><div class="value">${esc(lead.research.producto_especifico || '-')}</div></div>
+                            <div class="detail-item"><div class="label">Target</div><div class="value">${esc(lead.research.target_audience || '-')}</div></div>
+                            <div class="detail-item"><div class="label">Estilo</div><div class="value">${esc(lead.research.style || '-')}</div></div>
+                        </div>
+                        <div class="detail-item" style="margin-top:8px;">
+                            <div class="label">Necesita UGC?</div>
+                            <div class="value">${esc(lead.research.necesita_ugc || '-')} - ${esc(lead.research.razon || '')}</div>
+                        </div>
+                    </div>` : ''}
+
+                    ${lead.email_content ? `
+                    <div class="modal-section">
+                        <h3>Email Generado</h3>
+                        <div class="email-subject">Asunto: ${esc(lead.email_content.subject)}</div>
+                        <div class="email-preview">${esc(lead.email_content.body)}</div>
+                        <div class="email-actions">
+                            ${lead.email ? `
+                                <a href="${buildGmailLink(lead)}" target="_blank" class="btn btn-sm btn-gmail" onclick="markContacted('${id}')">Abrir en Gmail</a>
+                                <a href="${buildMailtoLink(lead)}" class="btn btn-sm btn-outlook">Abrir en app email</a>
+                            ` : ''}
+                            <button class="btn btn-sm btn-green" onclick="copyEmail('${id}')">Copiar email</button>
+                        </div>
+                    </div>` : ''}
+
+                    <div class="modal-section">
+                        <h3>Gestionar</h3>
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <div class="form-group" style="flex-direction:row;align-items:center;gap:6px;">
+                                <label>Estado:</label>
+                                <select class="status-select" onchange="updateLeadStatus('${id}', this.value)" id="statusSelect">
+                                    ${['new','scored','contacted','replied','interested','client','rejected'].map(s =>
+                                        `<option value="${s}" ${lead.status === s ? 'selected' : ''}>${s}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                            ${!lead.email_content ? `<button class="btn btn-primary btn-sm" onclick="processLead('${id}')">Procesar completo</button>` : ''}
+                            ${!lead.score ? `<button class="btn btn-sm" onclick="scoreSingleLead('${id}')">Puntuar</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                body.innerHTML = `<p style="color:var(--red)">Error: ${e.message}</p>`;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('open');
+        }
+
+        // === ACTIONS ===
+        async function updateLeadStatus(id, status) {
+            try {
+                await fetch(`${API}/api/leads/catalog/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                toast(`Estado actualizado a "${status}"`, 'success');
+                await loadStats();
+                await loadLeads();
+            } catch (e) {
+                toast(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        async function scoreSingleLead(id) {
+            toast('Puntuando lead...', 'success');
+            try {
+                await fetch(`${API}/api/leads/score/${id}`, { method: 'POST' });
+                toast('Lead puntuado', 'success');
+                await loadStats();
+                await loadLeads();
+                openDetail(id);
+            } catch (e) {
+                toast(`Error: ${e.message}`, 'error');
+            }
+        }
+
+        function copyEmail(id) {
+            const lead = allLeads.find(l => l.id === id);
+            if (!lead) {
+                // Fetch from detail
+                fetch(`${API}/api/leads/catalog/${id}`)
+                    .then(r => r.json())
+                    .then(d => {
+                        if (d.lead?.email_content) {
+                            const text = `Para: ${d.lead.email}\nAsunto: ${d.lead.email_content.subject}\n\n${d.lead.email_content.body}`;
+                            navigator.clipboard.writeText(text).then(() => toast('Email copiado al portapapeles', 'success'));
+                        }
+                    });
+                return;
+            }
+            if (!lead?.email_content) return;
+            const text = `Para: ${lead.email}\nAsunto: ${lead.email_content.subject}\n\n${lead.email_content.body}`;
+            navigator.clipboard.writeText(text).then(() => toast('Email copiado al portapapeles', 'success'));
+        }
+
+        // === FILTERS & SORT ===
+        function filterBy(type, value, chip) {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentStatusFilter = value;
+            loadLeads();
+        }
+
+        function sortBy(field) {
+            currentSort = currentSort === field ? 'date' : field;
+            loadLeads();
+        }
+
+        // === HELPERS ===
+        function scoreColor(val) {
+            if (!val) return 'var(--text2)';
+            if (val >= 75) return 'var(--green)';
+            if (val >= 50) return 'var(--yellow)';
+            return 'var(--red)';
+        }
+
+        function formatCategory(cat) {
+            const map = {
+                'beauty': 'Beauty',
+                'fashion': 'Fashion',
+                'food_beverage': 'Food',
+                'fitness': 'Fitness',
+                'tech': 'Tech',
+                'dtc_ecommerce': 'E-comm',
+                'app': 'App',
+                'saas': 'SaaS',
+                'other': 'Otro'
+            };
+            return map[cat] || cat || '-';
+        }
+
+        function esc(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function toast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            container.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Boot
+        init();
+    </script>
+</body>
+</html>
